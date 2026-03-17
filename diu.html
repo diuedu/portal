@@ -1,0 +1,1674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
+    <title>DIU Student Portal - Login</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Lucide Icons for aesthetic appeal -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* All existing styles remain exactly the same */
+        :root {
+            --primary-dark: #312e81; /* Dark Purple/Blue for Sidebar & Chart Bar */
+            --primary-light: #4f46e5; /* Lighter Purple/Blue */
+            --accent-pink: #fbcfe8; /* Light Pink for accent strip */
+            --chart-bar-light: #a7f3d0; /* Light Green for SGPA bar (Spring) */
+            --text-light: #e5e7eb;
+            --success-green: #10b981; /* Tailwind emerald-500 */
+            --fail-red: #ef4444; /* Tailwind red-500 */
+        }
+
+        .bg-primary-dark { background-color: var(--primary-dark); }
+        .text-primary-light { color: var(--primary-light); }
+        .border-r-accent-pink { border-right-color: var(--accent-pink); }
+        .text-success-green { color: var(--success-green); }
+        .text-fail-red { color: var(--fail-red); }
+        
+        /* Ensure the body and main layout occupy the full viewport height */
+        html, body, #app { 
+            height: 100%; 
+            margin: 0; 
+            overflow-x: hidden;
+            width: 100%;
+        }
+
+        body {
+            min-height: 100vh;
+            background-color: #f9fafb;
+        }
+
+        /* Custom scrollbar for better aesthetics */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #888; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #555; }
+
+        /* The main container to hold the sidebar and content */
+        .dashboard-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr; /* Default desktop layout */
+            transition: all 0.3s ease-in-out;
+            height: 100%;
+            width: 100%;
+        }
+
+        /* Mobile layout adjustment - IMPROVED for both portrait and landscape */
+        @media (max-width: 1023px) {
+            .dashboard-layout {
+                grid-template-columns: 1fr !important;
+                width: 100%;
+            }
+            
+            .sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 280px;
+                height: 100vh;
+                transform: translateX(-100%);
+                transition: transform 0.3s ease-in-out;
+                z-index: 1000;
+                overflow-y: auto;
+                -webkit-overflow-scrolling: touch;
+                box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+                display: block !important;
+            }
+            
+            .sidebar-open .sidebar {
+                transform: translateX(0);
+                box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+            }
+            
+            .main-content {
+                width: 100%;
+                overflow-x: hidden;
+                display: block !important;
+            }
+
+            /* Overlay for when sidebar is open */
+            .sidebar-open::after {
+                content: '';
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0, 0, 0, 0.5);
+                z-index: 999;
+                pointer-events: none;
+            }
+
+            /* Ensure content is visible */
+            #content-container {
+                display: block !important;
+                min-height: calc(100vh - 80px);
+            }
+        }
+
+        /* Extra small devices (phones portrait) */
+        @media (max-width: 480px) {
+            .login-card {
+                max-width: 100%;
+                margin: 10px;
+            }
+            
+            .login-header {
+                padding: 20px 15px;
+            }
+            
+            .login-form {
+                padding: 25px 20px;
+            }
+            
+            .form-input {
+                padding: 10px 14px;
+                font-size: 16px;
+            }
+            
+            .login-btn {
+                padding: 12px;
+                font-size: 16px;
+            }
+            
+            #content-container {
+                padding: 12px !important;
+            }
+            
+            .sgpa-chart-container {
+                height: 280px;
+                padding-left: 25px;
+            }
+            
+            .chart-bar-value {
+                font-size: 0.7rem;
+            }
+            
+            .grid-line {
+                left: 25px;
+                width: calc(100% - 25px);
+            }
+            
+            /* Mobile table optimizations */
+            table {
+                font-size: 12px;
+            }
+            
+            th, td {
+                padding: 8px 4px !important;
+            }
+
+            /* Ensure header is visible */
+            header {
+                min-height: 60px;
+            }
+        }
+        
+        /* Small devices (phones landscape) */
+        @media (min-width: 481px) and (max-width: 767px) and (orientation: landscape) {
+            .login-card {
+                max-width: 500px;
+            }
+            
+            .login-header {
+                padding: 15px 20px;
+            }
+            
+            .login-form {
+                padding: 20px 25px;
+            }
+            
+            .sgpa-chart-container {
+                height: 200px;
+            }
+            
+            #content-container {
+                padding: 16px !important;
+            }
+            
+            .grid-cols-1 {
+                grid-template-columns: repeat(2, 1fr) !important;
+            }
+        }
+        
+        /* Medium devices (tablets portrait) */
+        @media (min-width: 768px) and (max-width: 1023px) and (orientation: portrait) {
+            .sgpa-chart-container {
+                height: 300px;
+            }
+            
+            #content-container {
+                padding: 20px !important;
+            }
+        }
+        
+        /* Medium devices (tablets landscape) */
+        @media (min-width: 1024px) and (max-width: 1366px) and (orientation: landscape) {
+            .sgpa-chart-container {
+                height: 320px;
+            }
+        }
+        
+        /* Large devices (desktop) */
+        @media (min-width: 1367px) {
+            .sgpa-chart-container {
+                height: 350px;
+            }
+        }
+        
+        /* Custom styles for the SGPA chart */
+        .sgpa-chart-container {
+            position: relative;
+            padding-left: 30px; /* Space for Y-axis labels */
+            height: 350px;
+            padding-bottom: 20px; /* Space for X-axis labels */
+            width: 100%;
+        }
+        
+        .y-axis-label {
+            position: absolute;
+            left: 0; /* Align to the left edge of the padded area */
+            transform: translateY(50%);
+            font-size: 0.75rem;
+            color: #6b7280;
+            line-height: 0;
+            text-align: right;
+            width: 30px;
+        }
+        
+        .grid-line {
+            position: absolute;
+            left: 30px; /* Start after the Y-axis labels */
+            width: calc(100% - 30px);
+            border-bottom: 1px solid #e5e7eb;
+            pointer-events: none;
+            z-index: 5;
+        }
+        
+        .chart-bars {
+            position: relative;
+            z-index: 10;
+            height: 100%;
+            padding-left: 30px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            gap: 8px;
+        }
+        
+        .chart-bars > div {
+            min-width: 60px;
+        }
+        
+        .chart-bar-value {
+            transform: translateY(-10px); /* Lift the value slightly above the bar top */
+            position: relative;
+            z-index: 15;
+            min-height: 1.25rem; /* Ensure space for the value text */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            width: 100%;
+        }
+        
+        /* Custom style for the select element to match the design */
+        .custom-select {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%234f46e5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpath d='m6 9 6 6 6-6'/%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            background-size: 1.5em 1.5em;
+            padding-right: 2.5rem;
+        }
+
+        /* New Login Page Styles */
+        .login-container {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-light) 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            width: 100%;
+        }
+
+        .login-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .login-header {
+            background: var(--primary-dark);
+            padding: 30px;
+            text-align: center;
+            color: white;
+        }
+
+        .login-form {
+            padding: 40px 30px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--primary-dark);
+            font-size: 14px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .login-btn {
+            width: 100%;
+            background: var(--primary-light);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .login-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .error-message {
+            color: var(--fail-red);
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .login-footer {
+            text-align: center;
+            padding: 20px;
+            border-top: 1px solid #e2e8f0;
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        /* Dashboard hidden by default */
+        #dashboard-container {
+            display: none;
+            height: 100vh;
+            width: 100%;
+        }
+
+        /* Mobile-friendly tables */
+        .table-responsive {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            margin: 0 -12px;
+            padding: 0 12px;
+        }
+
+        /* Card adjustments for all devices */
+        @media (max-width: 640px) {
+            .grid-cols-1 {
+                grid-template-columns: 1fr !important;
+            }
+            
+            .text-2xl {
+                font-size: 1.25rem !important;
+            }
+            
+            .p-6 {
+                padding: 1rem !important;
+            }
+            
+            .sm\:p-8 {
+                padding: 1rem !important;
+            }
+            
+            .sm\:px-6 {
+                padding-left: 1rem !important;
+                padding-right: 1rem !important;
+            }
+            
+            .sm\:py-3 {
+                padding-top: 0.5rem !important;
+                padding-bottom: 0.5rem !important;
+            }
+            
+            .gap-8 {
+                gap: 1rem !important;
+            }
+            
+            /* Better table handling on mobile */
+            table {
+                min-width: 600px;
+            }
+            
+            .overflow-x-auto {
+                -webkit-overflow-scrolling: touch;
+            }
+        }
+
+        /* Touch-friendly elements */
+        button, a, [onclick] {
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        button:active, a:active, [onclick]:active {
+            opacity: 0.7;
+        }
+
+        /* Prevent text overflow */
+        .truncate {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* Better spacing for mobile cards */
+        .bg-white {
+            word-wrap: break-word;
+        }
+
+        /* Improved responsive grid for financial cards */
+        #financial-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+        }
+
+        @media (max-width: 480px) {
+            .chart-bars > div {
+                min-width: 40px;
+            }
+        }
+
+        /* Profile page improvements */
+        .lg\:grid-cols-3 {
+            gap: 20px;
+        }
+
+        @media (max-width: 1023px) {
+            .lg\:grid-cols-3 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Touch-friendly form elements */
+        select, input, button {
+            font-size: 16px !important; /* Prevents zoom on iOS */
+        }
+
+        /* Better spacing for profile status items */
+        .divide-y > div {
+            padding: 8px 0;
+        }
+
+        /* Ensure images are responsive */
+        img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Fix for very small devices */
+        @media (max-width: 320px) {
+            .login-header h1 {
+                font-size: 1.25rem;
+            }
+            
+            .login-header p {
+                font-size: 0.75rem;
+            }
+            
+            .form-label {
+                font-size: 12px;
+            }
+            
+            .form-input {
+                padding: 8px 12px;
+                font-size: 14px;
+            }
+            
+            .login-btn {
+                padding: 10px;
+                font-size: 14px;
+            }
+        }
+
+        /* Ensure main content is always visible */
+        #main-content {
+            display: block !important;
+            width: 100%;
+        }
+
+        /* Fix for mobile viewport */
+        .h-screen {
+            height: 100vh;
+            height: -webkit-fill-available;
+        }
+
+        /* Ensure proper stacking */
+        .z-50 {
+            z-index: 1000;
+        }
+
+        /* Disable autofill background color */
+        input:-webkit-autofill,
+        input:-webkit-autofill:hover,
+        input:-webkit-autofill:focus,
+        input:-webkit-autofill:active {
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: #000;
+            transition: background-color 5000s ease-in-out 0s;
+            box-shadow: inset 0 0 20px 20px transparent;
+        }
+    </style>
+</head>
+<body id="app">
+    <!-- Login Page -->
+    <div id="login-container" class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <!-- DIU Logo Added Here -->
+                <img src="https://guninetwork.org/wp-content/uploads/2023/07/diulogoside.png" 
+                     alt="Daffodil International University" 
+                     class="h-16 mx-auto mb-4 object-contain w-auto max-w-[200px]">
+                <h1 class="text-2xl font-bold">Student Portal</h1>
+                <p class="text-indigo-200 mt-2">Sign in to access your dashboard</p>
+                <!-- Login hint removed -->
+            </div>
+            
+            <form id="login-form" class="login-form" onsubmit="return false;" autocomplete="off">
+                <div class="form-group">
+                    <label for="student-id" class="form-label">Student ID</label>
+                    <input type="text" 
+                           id="student-id" 
+                           class="form-input" 
+                           placeholder="Enter your student ID"
+                           autocomplete="off"
+                           readonly
+                           onfocus="this.removeAttribute('readonly')">
+                    <div id="id-error" class="error-message">Please enter your student ID</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" 
+                           id="password" 
+                           class="form-input" 
+                           placeholder="Enter your password"
+                           autocomplete="off"
+                           readonly
+                           onfocus="this.removeAttribute('readonly')">
+                    <div id="password-error" class="error-message">Please enter your password</div>
+                </div>
+                
+                <button type="button" onclick="handleLogin()" class="login-btn">
+                    Sign In
+                </button>
+                
+                <div id="login-error" class="error-message text-center mt-4" style="display: none;">
+                    Invalid student ID or password
+                </div>
+            </form>
+            
+            <div class="login-footer">
+                <p>Need help? Contact IT Support</p>
+                <p class="text-xs mt-2">portal@daffodilvarsity.edu.bd</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Container (Hidden by default) -->
+    <div id="dashboard-container" class="bg-gray-50 h-screen overflow-hidden">
+        <div id="layout-container" class="dashboard-layout h-full">
+
+            <!-- Sidebar -->
+            <aside id="sidebar" class="sidebar bg-primary-dark text-white p-4 lg:p-0 flex flex-col fixed lg:static h-full overflow-y-auto transition-transform duration-300 ease-in-out z-50">
+                <div id="sidebar-header" class="flex items-center justify-between p-4 border-b border-indigo-400 mb-4">
+                    <!-- DIU Logo Added Here -->
+                    <img src="https://guninetwork.org/wp-content/uploads/2023/07/diulogoside.png" 
+                         alt="Daffodil International University Official Logo" 
+                         class="h-10 object-contain w-auto">
+                    
+                    <!-- Close button for mobile -->
+                    <button onclick="toggleSidebar()" class="lg:hidden text-white hover:text-indigo-200 p-1">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                    </button>
+                </div>
+
+                <nav id="sidebar-nav" class="flex-grow">
+                    <!-- Navigation links will be rendered here -->
+                </nav>
+
+                <!-- Logout Button -->
+                <div class="p-4 border-t border-indigo-400">
+                    <button onclick="logout()" class="flex items-center w-full text-sm px-4 py-3 cursor-pointer hover:bg-indigo-600 transition-all duration-150 rounded-lg text-red-200 hover:text-white">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-log-out mr-3">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                            <polyline points="16 17 21 12 16 7"/>
+                            <line x1="21" x2="9" y1="12" y2="12"/>
+                        </svg>
+                        <span class="flex-grow">Logout</span>
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Main Content Area -->
+            <main id="main-content" class="main-content flex-grow overflow-y-auto relative">
+                
+                <!-- Header/Top Bar -->
+                <header class="sticky top-0 bg-white shadow-md p-4 flex justify-between items-center z-40">
+                    <div class="flex items-center min-w-0">
+                        <!-- Hamburger Menu Button (Mobile Only) -->
+                        <button id="menu-toggle" onclick="toggleSidebar()" class="lg:hidden p-2 mr-4 rounded-full hover:bg-gray-100 transition flex-shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+                        </button>
+                        <!-- Current Page Title -->
+                        <div id="page-title" class="flex items-center space-x-2 min-w-0">
+                            <!-- Icon will be inserted here -->
+                            <h1 id="page-title-text" class="text-xl sm:text-2xl font-semibold text-gray-800 truncate"></h1>
+                            <span id="page-subtitle" class="text-xs sm:text-sm text-gray-500 hidden sm:inline-block truncate"></span>
+                        </div>
+                    </div>
+                    
+                    <!-- User Info -->
+                    <div id="user-info" class="flex items-center h-full pl-3 sm:pl-6 border-l-4 sm:border-l-8 border-r-accent-pink rounded-lg shadow-sm flex-shrink-0">
+                        <!-- User name and ID will be inserted here -->
+                    </div>
+                </header>
+
+                <!-- Main Content Section Container -->
+                <section id="content-container" class="p-4 sm:p-8">
+                    <!-- Dynamic content (Dashboard or Profile) will be loaded here -->
+                </section>
+            </main>
+
+        </div>
+    </div>
+    
+    <!-- Firebase SDK Imports -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        
+        // Setup global variables
+        let app;
+        let db;
+        let auth;
+        let userId = 'guest-user';
+        
+        // Mock Firebase config (since we're not using real Firebase)
+        const firebaseConfig = {
+            apiKey: "mock-api-key",
+            authDomain: "mock-auth-domain",
+            projectId: "mock-project-id"
+        };
+
+        /**
+         * @function setupFirebase
+         * @description Initializes Firebase services and handles authentication.
+         */
+        window.setupFirebase = async function() {
+            try {
+                console.log("Setting up Firebase with mock config...");
+                
+                app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                // Sign in anonymously
+                await signInAnonymously(auth);
+                
+                // Update userId after sign-in
+                userId = auth.currentUser?.uid || 'anonymous-user';
+                window.userId = userId;
+                
+                console.log("Firebase setup complete. Current User ID:", userId);
+
+            } catch (error) {
+                console.error("Error setting up Firebase:", error);
+                // Fallback: Use a random ID if sign-in fails completely
+                userId = `fallback-${crypto.randomUUID()}`;
+                window.userId = userId;
+            }
+            
+            // Trigger UI rendering after auth is confirmed
+            if (window.renderHeader) window.renderHeader(userId);
+            if (window.renderMainContent) window.renderMainContent(window.currentView);
+        }
+
+        // Call setupFirebase immediately
+        window.setupFirebase();
+    </script>
+
+    <script>
+        // --- GLOBAL STATE ---
+        window.currentView = 'Dashboard';
+        window.selectedSemester = 'Spring 2025, 251';
+        window.isLoggedIn = false;
+
+        // --- LOGIN CREDENTIALS ---
+        const VALID_CREDENTIALS = {
+            id: '251-15-210',
+            password: 'Fahimdiu'
+        };
+
+        // --- ALL EXISTING MOCK DATA REMAINS EXACTLY THE SAME ---
+        const MOCK_FINANCIAL_DATA = {
+            payable: '69,897.00',
+            paid: '35,067.00',
+            due: '34,830.00',
+            other: '0.00',
+        };
+
+        const STUDENT_PROFILE_DATA = {
+            name: "MD. Abdullah Al Fahim",
+            phone: "+8801632636049",
+            email: "fahims2811@gmail.com",
+            bloodGroup: "A+", 
+            studentId: "0242310005101210",
+            registrationId: "251-15-210",
+            batch: "68",
+            shift: "MORNING",
+            campus: "DSC",
+            program: "B.Sc. in Computer Science & Engineering",
+            department: "Computer Science & Engineering",
+            faculty: "Faculty of Science & Information Technology",
+            issueDate: "2025-01-01",
+            expireDate: "2028-12-31"
+        };
+        
+        const PROFILE_STATUS_ITEMS = [
+            "Person Information", "Academic Information", "Payment Scheme", "Review Document", 
+            "Address Information", "Local Guardian", "VISA Information", "Passport Information", 
+            "Credit Transfer", "Bank Information", "Expense Bearer", "Education Information", 
+            "Skill Information", "Job Experience", "Family", "Publication", 
+            "Award", "Research", "Log Note"
+        ];
+        
+        const CLEARANCE_DATA = [
+            {
+                sl: 1, 
+                semester: 'Spring 2025 (251)', 
+                registration: 'success', 
+                midTerm: 'success', 
+                finalExam: 'success'
+            },
+            {
+                sl: 2, 
+                semester: 'Summer 2025 (252)', 
+                registration: 'success', 
+                midTerm: 'success', 
+                finalExam: 'success'
+            },
+            {
+                sl: 3, 
+                semester: 'Fall 2025 (253)', 
+                registration: 'success', 
+                midTerm: 'success', 
+                finalExam: 'success' 
+            },
+	    {
+                sl: 4, 
+                semester: 'Spring 2026 (261)', 
+                registration: 'success', 
+                midTerm: 'success', 
+                finalExam: 'fail' 
+            },
+        ];
+
+        const SGPA_RESULTS = [
+            { semester: 'Spring, 2025', sgpa: 3.88, barColor: 'var(--chart-bar-light)', textColor: 'text-gray-800' }, 
+            { semester: 'Summer, 2025', sgpa: 3.94, barColor: 'var(--primary-dark)', textColor: 'text-white' },
+{ semester: 'Fall, 2025', sgpa: 3.94, barColor: 'var(--chart-bar-light)', textColor: 'text-gray-800' },
+        ];
+        
+        const MOCK_SEMESTER_OPTIONS = [
+            'Spring 2026, 261', 
+            'Fall 2025, 253', 
+            'Summer 2025, 252', 
+            'Spring 2025, 251', 
+            'Short 2025, 254', 
+            'Fall 2024, 243', 
+            'Short 2024, 244',
+        ];
+        
+        const MOCK_REGISTERED_COURSES = {
+            'Spring 2025, 251': [
+                { code: 'CSE 112', title: 'Computer Fundamentals', credit: 3.0, type: 'REGULAR', section: '68_E', teacher: 'Faria Nishat Khan' },
+                { code: 'ENG101', title: 'Basic Functional English and English Spoken', credit: 3.0, type: 'REGULAR', section: '68_E', teacher: 'Afsana Jerin Shayery' },
+                { code: 'MAT101', title: 'Mathematics-I', credit: 3.0, type: 'REGULAR', section: '68_E', teacher: 'Masuma Parvin' },
+                { code: 'CSE115', title: 'Introduction to Biology and Chemistry for Computation', credit: 3.0, type: 'REGULAR', section: '68_E', teacher: 'Amatul Bushra Akhi' },
+            ],
+            'Summer 2025, 252': [
+                { code: 'ENG102', title: 'Writing and Comprehension', credit: 3.0, type: 'REGULAR', section: '68_E', teacher: 'Shamim Hossain' },
+                { code: 'MAT102', title: 'Mathematics-II: Calculus, Complex Variables and Linear Algebra', credit: 3.0, type: 'REGULAR', section: '68_E', teacher: 'Masuma Parvin' },
+                { code: 'PHY101', title: 'Physics I', credit: 3.0, type: 'REGULAR', section: '68_E', teacher: 'Abdullah Al Sakib' },
+                { code: 'CSE113', title: 'Programming and Problem Solving', credit: 3.0, type: 'REGULAR', section: '68_E', teacher: 'Mohammad Mahmudur Rahman' },
+                { code: 'CSE114', title: 'Programming and Problem Solving Lab', credit: 1.5, type: 'REGULAR', section: '68_E2', teacher: 'Md. Shohidul Islam Polash' },
+            ],
+            'Fall 2025, 253': [
+                { code: 'CSE123', title: 'Data Structure', credit: 3.0, type: 'REGULAR', section: '68_E', teacher: 'Mohammad Jahangir Alam' },
+                { code: 'CSE124', title: 'Data Structure Lab', credit: 1.5, type: 'REGULAR', section: '68_E1', teacher: 'Mohammad Jahangir Alam' },
+                { code: 'CSE121', title: 'Electrical Circuits', credit: 3.0, type: 'REGULAR', section: '68_E', teacher: 'Mr. Md. Taslim Arif' },
+                { code: 'CSE122', title: 'Electrical Circuits Lab', credit: 1.5, type: 'REGULAR', section: '68_E1', teacher: 'Mr. Md. Taslim Arif' },
+                { code: 'PHY102', title: 'Physics - II', credit: 3.0, type: 'REGULAR', section: '68_E', teacher: 'Sakia Shabnam Kader' },
+                { code: 'PHY103', title: 'Physics - II Lab', credit: 1.5, type: 'REGULAR', section: '68_E1', teacher: 'Sakia Shabnam Kader' },
+            ]
+        };
+        
+        const MOCK_CERTIFICATES = [
+            {
+                type: 'Certificate',
+                description: 'Diu CPC certificate for Programming contest 2025',
+                issueDate: '2025-05-15',
+                status: 'Issued',
+                downloadLink: '#',
+            },
+            {
+                type: 'Transcript',
+                description: 'Provisional Transcript Request',
+                issueDate: '2025-11-01',
+                status: 'Pending',
+                downloadLink: null,
+            },
+        ];
+
+        // --- LOGIN FUNCTIONS ---
+        function validateLogin(studentId, password) {
+            return studentId === VALID_CREDENTIALS.id && password === VALID_CREDENTIALS.password;
+        }
+
+        function showLoginError(message, elementId = 'login-error') {
+            const errorElement = document.getElementById(elementId);
+            errorElement.textContent = message;
+            errorElement.style.display = 'block';
+        }
+
+        function hideLoginError(elementId = 'login-error') {
+            const errorElement = document.getElementById(elementId);
+            if (errorElement) errorElement.style.display = 'none';
+        }
+
+        function handleLogin() {
+            const studentId = document.getElementById('student-id').value.trim();
+            const password = document.getElementById('password').value;
+            
+            // Hide previous errors
+            hideLoginError('id-error');
+            hideLoginError('password-error');
+            hideLoginError('login-error');
+            
+            // Basic validation
+            let isValid = true;
+            
+            if (!studentId) {
+                showLoginError('Please enter your student ID', 'id-error');
+                isValid = false;
+            }
+            
+            if (!password) {
+                showLoginError('Please enter your password', 'password-error');
+                isValid = false;
+            }
+            
+            if (!isValid) return;
+            
+            // Validate credentials
+            if (validateLogin(studentId, password)) {
+                // Login successful
+                window.isLoggedIn = true;
+                showDashboard();
+            } else {
+                // Login failed
+                showLoginError('Invalid student ID or password');
+            }
+        }
+
+        function showDashboard() {
+            document.getElementById('login-container').style.display = 'none';
+            document.getElementById('dashboard-container').style.display = 'block';
+            
+            // Initialize dashboard
+            initializeDashboard();
+        }
+
+        function logout() {
+            window.isLoggedIn = false;
+            
+            // Clear form
+            document.getElementById('student-id').value = '';
+            document.getElementById('password').value = '';
+            
+            // Show login page
+            document.getElementById('login-container').style.display = 'flex';
+            document.getElementById('dashboard-container').style.display = 'none';
+            
+            // Hide any errors
+            hideLoginError('id-error');
+            hideLoginError('password-error');
+            hideLoginError('login-error');
+            
+            // Close sidebar if open on mobile
+            document.body.classList.remove('sidebar-open');
+        }
+
+        // --- ALL EXISTING APPLICATION FUNCTIONS REMAIN EXACTLY THE SAME ---
+        function toggleSidebar() {
+            const body = document.body;
+            body.classList.toggle('sidebar-open');
+        }
+        
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', function(event) {
+            const sidebar = document.getElementById('sidebar');
+            const menuToggle = document.getElementById('menu-toggle');
+            
+            if (window.innerWidth < 1024 && 
+                document.body.classList.contains('sidebar-open') && 
+                sidebar && 
+                !sidebar.contains(event.target) && 
+                menuToggle && 
+                !menuToggle.contains(event.target)) {
+                document.body.classList.remove('sidebar-open');
+            }
+        });
+        
+        window.toggleView = function(viewName) {
+            window.currentView = viewName;
+            renderSidebar();
+            renderMainContent(viewName);
+            if (window.innerWidth < 1024) {
+                toggleSidebar();
+            }
+        }
+
+        function renderSidebar() {
+            const navContainer = document.getElementById('sidebar-nav');
+            if (!navContainer) return;
+            
+            const SIDEBAR_LINKS = [
+                { icon: 'layout-dashboard', text: 'Dashboard', view: 'Dashboard' },
+                { icon: 'user', text: 'Student Profile', view: 'Student Profile' },
+                { icon: 'file-text', text: 'Registration/Exam Clearance', view: 'Registration/Exam Clearance' },
+                { icon: 'book-open', text: 'Registered Course', view: 'Registered Course' },
+                { icon: 'clock', text: 'Routine', view: 'Routine' },
+                { icon: 'graduation-cap', text: 'Teaching Evaluation', view: 'Teaching Evaluation' },
+                { icon: 'award', text: 'Scholarship', hasSub: true, view: 'Scholarship' },
+                { icon: 'calendar-check', text: 'Convocation Apply', view: 'Convocation Apply' },
+                { icon: 'mail-open', text: 'Certificate & Transcript', hasSub: true, view: 'Certificate & Transcript' },
+                { icon: 'monitor', text: 'Laptop/Tablet', view: 'Laptop/Tablet' },
+            ];
+
+            let html = '';
+            SIDEBAR_LINKS.forEach(link => {
+                const isActive = link.view === window.currentView ? 'bg-indigo-700 border-r-4 border-r-pink-300' : 'hover:bg-indigo-600';
+                const iconPath = lucide.icons[link.icon] ? lucide.icons[link.icon].toSvg() : '';
+                
+                const onClickAction = link.view ? `onclick="toggleView('${link.view}')"` : '';
+
+                html += `
+                    <div class="flex items-center text-sm px-4 py-3 cursor-pointer ${isActive} transition-all duration-150 rounded-lg lg:rounded-none" ${onClickAction}>
+                        <span class="mr-3 w-5 h-5">${iconPath}</span>
+                        <span class="flex-grow">${link.text}</span>
+                        ${link.hasSub ? '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right"><path d="m9 18 6-6-6-6"/></svg>' : ''}
+                    </div>
+                `;
+            });
+
+            navContainer.innerHTML = html;
+        }
+
+        function renderHeader() {
+            const userInfoContainer = document.getElementById('user-info');
+            if (!userInfoContainer) return;
+            
+            const mockUserName = STUDENT_PROFILE_DATA.name;
+            const mockUserId = STUDENT_PROFILE_DATA.registrationId; 
+
+            userInfoContainer.innerHTML = `
+                <div class="text-right leading-tight">
+                    <p class="text-gray-800 font-semibold text-xs sm:text-sm truncate max-w-[120px] sm:max-w-none">${mockUserName}</p>
+                    <p class="text-gray-600 text-xs truncate max-w-[120px] sm:max-w-none">${mockUserId}</p>
+                </div>
+            `;
+        }
+
+        function updatePageTitle(title, icon, subtitle) {
+            const titleContainer = document.getElementById('page-title');
+            if (!titleContainer) return;
+            
+            const iconPath = lucide.icons[icon] ? lucide.icons[icon].toSvg() : '';
+            titleContainer.innerHTML = `
+                <span class="text-primary-light w-5 h-5 sm:w-6 sm:h-6 flex-shrink-0">${iconPath}</span>
+                <h1 id="page-title-text" class="text-xl sm:text-2xl font-semibold text-gray-800 truncate">${title}</h1>
+                <span id="page-subtitle" class="text-xs sm:text-sm text-gray-500 hidden sm:inline-block truncate">| ${subtitle}</span>
+            `;
+            lucide.createIcons();
+        }
+
+        function renderSummaryCards(data = MOCK_FINANCIAL_DATA) {
+            const cardData = [
+                { title: 'Total Payable', amount: data.payable, color: 'bg-primary-dark', icon: 'banknote' },
+                { title: 'Total Paid', amount: data.paid, color: 'bg-primary-dark', icon: 'credit-card' },
+                { title: 'Total Due ', amount: data.due, color: 'bg-primary-dark', icon: 'alert-triangle' },
+                { title: 'Total Other ', amount: data.other, color: 'bg-primary-dark', icon: 'infinity' },
+            ];
+
+            return `
+                <div id="financial-summary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-10">
+                    ${cardData.map(card => `
+                        <div class="${card.color} text-white p-4 sm:p-6 rounded-xl shadow-2xl transform hover:scale-[1.02] transition-all duration-300">
+                            <div class="flex items-center justify-between mb-2 sm:mb-4">
+                                <h3 class="text-base sm:text-lg font-medium">${card.title}</h3>
+                                <span class="w-5 h-5 sm:w-6 sm:h-6 text-pink-300">
+                                    ${lucide.icons[card.icon] ? lucide.icons[card.icon].toSvg() : ''}
+                                </span>
+                            </div>
+                            <p class="text-xl sm:text-3xl font-bold">${card.amount}</p>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+        
+        function renderSgpaChart(results = SGPA_RESULTS) {
+            const yAxisMarkers = [4.0, 3.5, 3.0, 2.5, 2.0, 1.5, 1.0, 0.5, 0.0];
+            
+            const chartBarsHTML = results.map(item => {
+                const barHeight = (item.sgpa / 4.0) * 100;
+                
+                return `
+                    <div class="flex flex-col items-center justify-end h-full w-1/2">
+                        <div 
+                            class="w-8 sm:w-12 rounded-t-lg shadow-lg transition-all duration-700 ease-out flex flex-col items-center justify-end" 
+                            style="height: ${barHeight}%; background-color: ${item.barColor};"
+                        >
+                            <span class="text-[10px] sm:text-sm font-semibold p-1 ${item.textColor} chart-bar-value">${item.sgpa.toFixed(2)}</span>
+                        </div>
+                        <span class="text-[10px] sm:text-sm mt-2 sm:mt-3 block text-gray-600 font-medium text-center">${item.semester}</span>
+                    </div>
+                `;
+            }).join('');
+            
+            return `
+                <div class="bg-white p-4 sm:p-6 rounded-xl shadow-lg">
+                    <h2 class="text-base sm:text-lg font-semibold text-gray-800 flex items-center mb-4 sm:mb-6">
+                        Semester Wise Result
+                    </h2>
+                    <div id="sgpa-performance" class="p-2 sm:p-4 rounded-lg">
+                        <div class="flex flex-col sm:flex-row items-center justify-center text-primary-light font-medium mb-4 sm:mb-8 gap-2">
+                            <span class="text-sm sm:text-base font-semibold flex items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bar-chart-3 mr-2 inline-block"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+                                Semester-wise SGPA
+                            </span>
+                            <div class="flex items-center">
+                                <div class="w-3 h-3 rounded-sm mr-2" style="background-color: var(--chart-bar-light);"></div>
+                                <span class="text-xs sm:text-sm text-gray-700 font-normal">SGPA</span>
+                            </div>
+                        </div>
+
+                        <div class="sgpa-chart-container border-t" style="height: 280px;">
+                            ${yAxisMarkers.map(value => `
+                                <span class="y-axis-label text-[10px] sm:text-xs" style="bottom: ${(value / 4.0) * 100}%;">${value.toFixed(1)}</span>
+                                ${value > 0 ? `<div class="grid-line" style="bottom: ${(value / 4.0) * 100}%;"></div>` : ''}
+                            `).join('')}
+                            
+                            <div class="flex items-end justify-around chart-bars">
+                                ${chartBarsHTML}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderDashboardContent() {
+            updatePageTitle('Dashboard', 'layout-dashboard', 'Student Portal');
+            return renderSummaryCards() + renderSgpaChart(); 
+        }
+        
+        function renderRoutineContent() {
+            updatePageTitle('Routine', 'clock', 'Scrapper & Details');
+            const today = new Date().toLocaleDateString('en-US', { weekday: 'long' });
+            
+            const routineData = [
+                { time: '-', course: '-', room: '-', teacher: '-' },
+                { time: '-', course: '-', room: '-', teacher: '-' },
+                { time: '-', course: '-', room: '-', teacher: '-' },
+            ];
+
+            const routineRows = routineData.map(item => `
+                <tr class="text-gray-700 border-b last:border-b-0 hover:bg-gray-50 transition duration-150">
+                    <td class="px-2 sm:px-4 py-2 sm:py-3 whitespace-nowrap text-xs sm:text-sm">${item.time}</td>
+                    <td class="px-2 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm text-gray-800">${item.course}</td>
+                    <td class="px-2 sm:px-4 py-2 sm:py-3 whitespace-nowrap text-center text-xs sm:text-sm">${item.room}</td>
+                    <td class="px-2 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm text-gray-600">${item.teacher}</td>
+                </tr>
+            `).join('');
+
+            return `
+                <div class="bg-white p-3 sm:p-6 rounded-xl shadow-lg">
+                    <h2 class="text-lg sm:text-2xl font-semibold text-primary-dark mb-3 sm:mb-4">Daily Academic Routine</h2>
+                    
+                    <div class="flex flex-col sm:flex-row justify-between items-center bg-indigo-50 p-3 sm:p-4 rounded-lg mb-4 sm:mb-6 border border-indigo-200 gap-2">
+                        <p class="text-xs sm:text-sm font-medium text-indigo-700 text-center sm:text-left">
+                            Last updated routine details fetched from the internal scrapper service.
+                        </p>
+                        <button onclick="console.log('Routine Scrapper Button Clicked')"
+                                class="bg-primary-light text-white px-3 sm:px-4 py-1.5 sm:py-2 rounded-md shadow-md hover:bg-indigo-600 transition duration-150 font-medium text-xs sm:text-sm whitespace-nowrap">
+                            View Routine Scrapper
+                        </button>
+                    </div>
+
+                    <div class="border rounded-lg overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th colspan="4" class="px-2 sm:px-4 py-2 sm:py-3 text-center text-sm sm:text-base font-bold text-gray-800 bg-gray-100">
+                                        Routine for ${today}
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <th scope="col" class="px-2 sm:px-4 py-2 sm:py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Time</th>
+                                    <th scope="col" class="px-2 sm:px-4 py-2 sm:py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Course</th>
+                                    <th scope="col" class="px-2 sm:px-4 py-2 sm:py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Room</th>
+                                    <th scope="col" class="px-2 sm:px-4 py-2 sm:py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Teacher</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-100">
+                                ${routineRows}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderTeachingEvaluation() {
+            updatePageTitle('Teaching Evaluation', 'graduation-cap', 'Feedback Required');
+            
+            return `
+                <div class="bg-white p-4 sm:p-6 rounded-xl shadow-lg border-t-4 border-primary-light">
+                    <div class="text-center py-6 sm:py-10">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-clipboard-x mx-auto text-fail-red mb-3 sm:mb-4"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m14.5 10.5-3 3"/><path d="m11.5 10.5 3 3"/></svg>
+                        <h2 class="text-xl sm:text-2xl font-bold text-gray-800 mb-2 sm:mb-3">Evaluation Not Available Yet</h2>
+                        <p class="text-sm sm:text-lg text-gray-600 max-w-xl mx-auto px-4">
+                            Teaching evaluations typically become available **after the final examination period** for the current semester.
+                        </p>
+                        <p class="text-sm sm:text-lg font-semibold text-fail-red mt-3 sm:mt-4 max-w-xl mx-auto border-t pt-3 sm:pt-4 border-red-200 px-4">
+                            ⚠️ You will not be able to view your semester results until you provide mandatory feedback for all courses.
+                        </p>
+                        <button onclick="console.log('Attempting to access evaluation form...')"
+                                class="mt-4 sm:mt-6 bg-yellow-500 text-white px-4 sm:px-6 py-2 sm:py-3 rounded-md shadow-lg hover:bg-yellow-600 transition duration-150 font-semibold text-sm sm:text-base">
+                            Check Evaluation Status
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderScholarship() {
+            updatePageTitle('Scholarship', 'award', 'Application Status');
+            
+            return `
+                <div class="bg-white p-4 sm:p-6 rounded-xl shadow-lg border-t-4 border-indigo-500">
+                    <div class="text-center py-6 sm:py-10">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-notebook-text mx-auto text-indigo-500 mb-3 sm:mb-4"><path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><rect width="16" height="20" x="4" y="2" rx="2"/></svg>
+                        <h2 class="text-xl sm:text-2xl font-bold text-gray-800 mb-2 sm:mb-3">No Active Scholarship Application Found</h2>
+                        <p class="text-sm sm:text-lg text-gray-600 max-w-xl mx-auto px-4">
+                            It appears you have not applied for any of the available scholarships in the recent terms.
+                        </p>
+                        <p class="text-xs sm:text-md text-gray-500 mt-2">
+                            Please visit the Financial Aid office for information on merit or needs-based scholarship opportunities.
+                        </p>
+                        <button onclick="console.log('View Available Scholarships')"
+                                class="mt-4 sm:mt-6 bg-green-500 text-white px-4 sm:px-6 py-2 sm:py-3 rounded-md shadow-lg hover:bg-green-600 transition duration-150 font-semibold text-sm sm:text-base">
+                            View Available Scholarships
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderConvocationApply() {
+            updatePageTitle('Convocation Apply', 'calendar-check', 'Eligibility Check');
+            
+            return `
+                <div class="bg-white p-4 sm:p-6 rounded-xl shadow-lg border-t-4 border-yellow-500">
+                    <div class="text-center py-6 sm:py-10">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-minus-circle mx-auto text-yellow-500 mb-3 sm:mb-4"><circle cx="12" cy="12" r="10"/><path d="M15 12H9"/></svg>
+                        <h2 class="text-xl sm:text-2xl font-bold text-gray-800 mb-2 sm:mb-3">Application Unavailable</h2>
+                        <p class="text-sm sm:text-lg text-gray-600 max-w-xl mx-auto px-4">
+                            Based on your current academic standing (${STUDENT_PROFILE_DATA.batch} batch) and course completion, you are **not yet eligible** to apply for convocation.
+                        </p>
+                        <p class="text-xs sm:text-md text-gray-500 mt-2">
+                            Eligibility requires full completion of all degree requirements and a verified minimum CGPA.
+                        </p>
+                        <button onclick="console.log('View Graduation Requirements')"
+                                class="mt-4 sm:mt-6 bg-primary-dark text-white px-4 sm:px-6 py-2 sm:py-3 rounded-md shadow-lg hover:bg-indigo-700 transition duration-150 font-semibold text-sm sm:text-base">
+                            View Graduation Requirements
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function renderCertificateTranscript() {
+            updatePageTitle('Certificate & Transcript', 'mail-open', 'Requests & Downloads');
+
+            const tableRows = MOCK_CERTIFICATES.map(item => {
+                const statusColor = item.status === 'Issued' ? 'bg-success-green text-white' : 'bg-yellow-100 text-yellow-800';
+                const downloadButton = item.downloadLink ? `
+                    <a href="${item.downloadLink}" 
+                       onclick="console.log('Downloading ${item.description}')"
+                       class="inline-flex items-center text-xs sm:text-sm font-medium text-primary-light hover:text-indigo-600 transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download mr-1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                        Download
+                    </a>` : `<span class="text-gray-400 text-xs sm:text-sm">N/A</span>`;
+
+                return `
+                    <tr class="text-gray-700 border-b last:border-b-0 hover:bg-gray-50 transition duration-150">
+                        <td class="px-2 sm:px-4 py-2 sm:py-3 whitespace-nowrap text-xs sm:text-sm font-medium">${item.type}</td>
+                        <td class="px-2 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm text-gray-800">${item.description}</td>
+                        <td class="px-2 sm:px-4 py-2 sm:py-3 whitespace-nowrap text-xs sm:text-sm">${item.issueDate}</td>
+                        <td class="px-2 sm:px-4 py-2 sm:py-3 whitespace-nowrap">
+                            <span class="px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-xs font-semibold rounded-full ${statusColor}">${item.status}</span>
+                        </td>
+                        <td class="px-2 sm:px-4 py-2 sm:py-3 whitespace-nowrap text-right">
+                            ${downloadButton}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            return `
+                <div class="bg-white p-3 sm:p-6 rounded-xl shadow-lg">
+                    <h2 class="text-lg sm:text-2xl font-semibold text-primary-dark mb-3 sm:mb-6">Certificate and Transcript Requests</h2>
+                    
+                    <div class="flex justify-end mb-3 sm:mb-4">
+                        <button onclick="console.log('Initiate New Request')"
+                                class="bg-primary-dark text-white px-3 sm:px-4 py-1.5 sm:py-2 rounded-md shadow-md hover:bg-indigo-700 transition duration-150 font-medium text-xs sm:text-sm flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus mr-1"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+                            New Request
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto border rounded-lg">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th scope="col" class="px-2 sm:px-4 py-2 sm:py-3 text-left text-[10px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
+                                    <th scope="col" class="px-2 sm:px-4 py-2 sm:py-3 text-left text-[10px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
+                                    <th scope="col" class="px-2 sm:px-4 py-2 sm:py-3 text-left text-[10px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider">Issue Date</th>
+                                    <th scope="col" class="px-2 sm:px-4 py-2 sm:py-3 text-left text-[10px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    <th scope="col" class="px-2 sm:px-4 py-2 sm:py-3 text-right text-[10px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-100">
+                                ${tableRows}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderLaptopTablet() {
+            updatePageTitle('Laptop/Tablet', 'monitor', 'Application Status');
+            
+            return `
+                <div class="bg-white p-4 sm:p-6 rounded-xl shadow-lg border-t-4 border-teal-500">
+                    <div class="text-center py-6 sm:py-10">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-laptop mx-auto text-teal-500 mb-3 sm:mb-4"><path d="M20 17H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2Z"/><path d="M2 17h20"/><path d="M7 21h10"/></svg>
+                        <h2 class="text-xl sm:text-2xl font-bold text-gray-800 mb-2 sm:mb-3">Device Application Status</h2>
+                        <p class="text-sm sm:text-lg text-gray-600 max-w-xl mx-auto px-4">
+                            You have **not applied** for a Laptop or Tablet through the university program yet.
+                        </p>
+                        <p class="text-xs sm:text-md text-gray-500 mt-2">
+                            Please check the relevant circulars or the administration office for the next application cycle details.
+                        </p>
+                        <button onclick="console.log('Start Device Application')"
+                                class="mt-4 sm:mt-6 bg-teal-500 text-white px-4 sm:px-6 py-2 sm:py-3 rounded-md shadow-lg hover:bg-teal-600 transition duration-150 font-semibold text-sm sm:text-base">
+                            Apply Now
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderStudentProfile() {
+            updatePageTitle('Student Profile', 'user', 'Details');
+
+            const info = STUDENT_PROFILE_DATA;
+
+            const academicTableRows = [
+                { label: 'Student ID', value: info.studentId },
+                { label: 'Registration ID', value: info.registrationId },
+                { label: 'Batch', value: info.batch },
+                { label: 'Shift', value: info.shift },
+                { label: 'Campus', value: info.campus },
+                { label: 'Program', value: info.program },
+                { label: 'Department', value: info.department },
+                { label: 'Faculty', value: info.faculty },
+                { label: 'Syllabus Template', value: '' },
+                { label: 'Level Term Scheme Template', value: '' },
+                { label: 'Payment Scheme Template', value: '' },
+            ];
+            
+            const renderStatusItem = (text, isLast = false) => `
+                <div class="flex items-center p-2 sm:p-3 ${isLast ? '' : 'border-b border-gray-100'}">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check-circle mr-2 sm:mr-3 text-success-green fill-green-100 flex-shrink-0"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
+                    <span class="text-xs sm:text-sm text-gray-700">${text}</span>
+                    ${text === 'Academic Information' ? `<span class="ml-auto text-[10px] sm:text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800 px-1.5 sm:px-2 py-0.5">O</span>` : ''}
+                    ${text === 'Person Information' ? `<span class="ml-auto text-[10px] sm:text-xs font-semibold rounded-full bg-green-100 text-green-800 px-1.5 sm:px-2 py-0.5">O</span>` : ''}
+                </div>
+            `;
+
+            return `
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-8">
+                    <div class="col-span-1">
+                        <div class="bg-white p-4 sm:p-6 rounded-xl shadow-lg mb-4 sm:mb-6">
+                            <div class="flex items-start mb-3 sm:mb-4">
+                                <div class="w-12 h-12 sm:w-16 sm:h-16 bg-primary-light rounded-lg mr-3 sm:mr-4 flex items-center justify-center text-white text-xl sm:text-2xl font-bold flex-shrink-0">
+                                    ${info.name.charAt(0)}
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <p class="text-base sm:text-lg font-bold text-gray-800 truncate">${info.name}</p>
+                                    <p class="text-xs sm:text-sm text-gray-600 flex items-center">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-phone inline-block mr-1 text-primary-light flex-shrink-0"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-5.65-5.65A19.79 19.79 0 0 1 2 4.18v-3A2 2 0 0 1 4.18 2h3a2 2 0 0 1 2 2.18 17.5 17.5 0 0 0-.25 1.63 17.65 17.65 0 0 0 0 1.63L7.75 9A10 10 0 0 0 15 16.25l2.22-.75A17.65 17.65 0 0 0 18.79 15.25a2 2 0 0 1 2.18 2.18z"/></svg>
+                                        <span class="truncate">${info.phone}</span>
+                                    </p>
+                                </div>
+                                <span class="ml-2 text-[10px] sm:text-xs font-semibold rounded-full px-2 sm:px-3 py-1 bg-green-100 text-success-green whitespace-nowrap flex-shrink-0">Active</span>
+                            </div>
+
+                            <div class="space-y-1 text-xs sm:text-sm text-gray-600 border-t pt-3 sm:pt-4 mt-3 sm:mt-4">
+                                <p class="flex items-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-at-sign w-3 h-3 sm:w-4 sm:h-4 mr-2 text-primary-light flex-shrink-0"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a6 6 0 0 0 6 6v-1a4 4 0 0 0-4-4"/></svg>
+                                    <span class="truncate">${info.registrationId}</span>
+                                </p>
+                                <p class="flex items-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-mail w-3 h-3 sm:w-4 sm:h-4 mr-2 text-primary-light flex-shrink-0"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                                    <span class="truncate">${info.email}</span>
+                                </p>
+                                <p class="flex items-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-droplets w-3 h-3 sm:w-4 sm:h-4 mr-2 text-primary-light flex-shrink-0"><path d="M7.6 15.6c-.6.6-1.5 1-2.4 1-1.7 0-3.2-1.4-3.2-3.2s1.4-3.2 3.2-3.2c1 0 1.9.4 2.4 1l4.4-4.4c.6-.6 1.5-1 2.4-1 1.7 0 3.2 1.4 3.2 3.2s-1.4 3.2-3.2 3.2c-1 0-1.9-.4-2.4-1L7.6 15.6z"/><path d="m7.6 15.6 4.4 4.4c.6.6 1.5 1 2.4 1 1.7 0 3.2-1.4 3.2-3.2s-1.4-3.2-3.2-3.2c-1 0-1.9-.4-2.4-1L7.6 15.6z"/></svg>
+                                    Blood Group: <span class="font-bold ml-1 text-primary-light">${info.bloodGroup}</span>
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-4 sm:p-6 rounded-xl shadow-lg">
+                            <h3 class="text-sm sm:text-base font-semibold text-gray-800 mb-2">Profile Status</h3>
+                            <div class="space-y-0.5 -mx-2 sm:-mx-3 divide-y divide-gray-100">
+                                ${PROFILE_STATUS_ITEMS.map((item, index) => renderStatusItem(item, index === PROFILE_STATUS_ITEMS.length - 1)).join('')}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-span-1 lg:col-span-2">
+                        <div class="bg-white p-4 sm:p-6 rounded-xl shadow-lg">
+                            <h3 class="text-sm sm:text-base font-semibold text-gray-800 mb-3 sm:mb-4">Academic Information</h3>
+                            <div class="flex flex-col sm:flex-row sm:items-center text-base sm:text-lg font-bold text-gray-800 mb-3 sm:mb-4 gap-2">
+                                <span class="truncate">B.Sc. in Computer Science & Engineering</span>
+                                <span class="sm:ml-4 text-[10px] sm:text-xs font-semibold rounded-full px-2 sm:px-3 py-1 bg-green-100 text-success-green whitespace-nowrap self-start">Active</span>
+                            </div>
+
+                            <div class="border rounded-lg overflow-x-auto">
+                                <table class="min-w-full divide-y divide-gray-200">
+                                    <tbody class="bg-white divide-y divide-gray-100">
+                                        ${academicTableRows.map(row => `
+                                            <tr class="hover:bg-gray-50">
+                                                <td class="px-3 sm:px-6 py-2 sm:py-3 whitespace-nowrap text-xs sm:text-sm font-medium text-gray-500">${row.label}</td>
+                                                <td class="px-3 sm:px-6 py-2 sm:py-3 whitespace-nowrap text-xs sm:text-sm text-gray-900">${row.value}</td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            <div class="flex flex-col sm:flex-row justify-end gap-2 sm:gap-8 text-xs sm:text-sm pt-3 sm:pt-4 mt-3 sm:mt-4 border-t">
+                                <div>
+                                    <span class="font-medium text-gray-500">Issue Date:</span> 
+                                    <span class="text-gray-900">${info.issueDate}</span>
+                                </div>
+                                <div>
+                                    <span class="font-medium text-gray-500">Expire Date:</span> 
+                                    <span class="text-gray-900">${info.expireDate}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderClearanceIcon(status) {
+            if (status === 'success') {
+                return `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check text-success-green"><path d="M20 6 9 17l-5-5"/></svg>`;
+            } else {
+                return `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x text-fail-red"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`;
+            }
+        }
+        
+        function renderRegistrationClearance() {
+            updatePageTitle('Registration/Exam Clearance', 'file-text', 'Clearance Status');
+
+            const tableRows = CLEARANCE_DATA.map(row => `
+                <tr class="text-gray-700 border-b last:border-b-0 hover:bg-gray-50 transition duration-150">
+                    <td class="px-2 sm:px-4 py-2 sm:py-3 whitespace-nowrap text-xs sm:text-sm font-medium">${row.sl}</td>
+                    <td class="px-2 sm:px-4 py-2 sm:py-3 whitespace-nowrap text-xs sm:text-sm">${row.semester}</td>
+                    <td class="px-2 sm:px-4 py-2 sm:py-3 whitespace-nowrap text-center">${renderClearanceIcon(row.registration)}</td>
+                    <td class="px-2 sm:px-4 py-2 sm:py-3 whitespace-nowrap text-center">${renderClearanceIcon(row.midTerm)}</td>
+                    <td class="px-2 sm:px-4 py-2 sm:py-3 whitespace-nowrap text-center">${renderClearanceIcon(row.finalExam)}</td>
+                </tr>
+            `).join('');
+
+            return `
+                <div class="bg-white p-3 sm:p-6 rounded-xl shadow-lg">
+                    <h2 class="text-lg sm:text-2xl font-semibold text-primary-dark mb-3 sm:mb-6">Registration/Exam Clearance</h2>
+                    
+                    <div class="overflow-x-auto border rounded-lg">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th scope="col" class="px-2 sm:px-4 py-2 sm:py-3 text-left text-[10px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider">SL</th>
+                                    <th scope="col" class="px-2 sm:px-4 py-2 sm:py-3 text-left text-[10px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider">Semester</th>
+                                    <th scope="col" class="px-2 sm:px-4 py-2 sm:py-3 text-center text-[10px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider">Registration</th>
+                                    <th scope="col" class="px-2 sm:px-4 py-2 sm:py-3 text-center text-[10px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider">Mid-Term</th>
+                                    <th scope="col" class="px-2 sm:px-4 py-2 sm:py-3 text-center text-[10px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider">Final</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-100">
+                                ${tableRows}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="mt-4 sm:mt-8 p-3 sm:p-4 bg-gray-50 rounded-lg text-xs sm:text-sm text-gray-600">
+                        <p class="flex items-center mb-2">
+                            ${renderClearanceIcon('success')}
+                            <span class="ml-2">Indicates clearance has been successfully granted for this component.</span>
+                        </p>
+                        <p class="flex items-center">
+                            ${renderClearanceIcon('fail')}
+                            <span class="ml-2">Indicates clearance is pending or denied. Please check your Payment Ledger.</span>
+                        </p>
+                    </div>
+                </div>
+            `;
+        }
+
+        window.handleCourseSearch = function() {
+            const selectElement = document.getElementById('search-semester');
+            if (selectElement) {
+                window.selectedSemester = selectElement.value;
+                const courseContentContainer = document.getElementById('course-list-container');
+                if (courseContentContainer) {
+                    courseContentContainer.innerHTML = renderCourseTable(window.selectedSemester);
+                }
+            }
+        }
+        
+        function calculateTotalCredit(courses) {
+            return courses.reduce((sum, course) => sum + course.credit, 0);
+        }
+
+        function renderCourseTable(semesterKey) {
+            const courses = MOCK_REGISTERED_COURSES[semesterKey];
+            
+            if (!courses || courses.length === 0) {
+                return `
+                    <div class="bg-white p-6 sm:p-12 rounded-xl text-center border-2 border-dashed border-gray-300">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-alert-triangle mx-auto text-yellow-500 mb-3"><path d="m21.73 18-8-14a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+                        <p class="text-base sm:text-xl font-semibold text-gray-700">Not Enrolled</p>
+                        <p class="text-xs sm:text-sm text-gray-500 mt-1">No registered courses found for ${semesterKey}.</p>
+                    </div>
+                    <div class="mt-3 sm:mt-4 p-2 sm:p-3 text-right text-xs sm:text-sm font-semibold text-gray-700">
+                        Total Credits: 0.0
+                    </div>
+                `;
+            }
+
+            const tableRows = courses.map((course, index) => `
+                <tr class="text-gray-700 border-b last:border-b-0 hover:bg-gray-50 transition duration-150">
+                    <td class="px-2 sm:px-4 py-2 sm:py-3 whitespace-nowrap text-xs sm:text-sm font-medium text-primary-light">${course.code}</td>
+                    <td class="px-2 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm text-gray-800">${course.title}</td>
+                    <td class="px-2 sm:px-4 py-2 sm:py-3 whitespace-nowrap text-center text-xs sm:text-sm">${course.credit.toFixed(1)}</td>
+                    <td class="px-2 sm:px-4 py-2 sm:py-3 whitespace-nowrap text-xs sm:text-sm">${course.type}</td>
+                    <td class="px-2 sm:px-4 py-2 sm:py-3 whitespace-nowrap text-center text-xs sm:text-sm font-semibold">${course.section}</td>
+                    <td class="px-2 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm text-gray-600">${course.teacher}</td>
+                </tr>
+            `).join('');
+
+            const totalCredit = calculateTotalCredit(courses).toFixed(1);
+
+            return `
+                <div class="overflow-x-auto border rounded-lg">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th scope="col" class="px-2 sm:px-4 py-2 sm:py-3 text-left text-[10px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider">Code</th>
+                                <th scope="col" class="px-2 sm:px-4 py-2 sm:py-3 text-left text-[10px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider">Course Title</th>
+                                <th scope="col" class="px-2 sm:px-4 py-2 sm:py-3 text-center text-[10px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider">Credit</th>
+                                <th scope="col" class="px-2 sm:px-4 py-2 sm:py-3 text-left text-[10px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
+                                <th scope="col" class="px-2 sm:px-4 py-2 sm:py-3 text-center text-[10px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider">Sec</th>
+                                <th scope="col" class="px-2 sm:px-4 py-2 sm:py-3 text-left text-[10px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider">Teacher</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-100">
+                            ${tableRows}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="mt-3 sm:mt-4 p-2 sm:p-3 text-right text-xs sm:text-sm font-semibold text-gray-700">
+                    Total Credits: ${totalCredit}
+                </div>
+            `;
+        }
+
+        function renderRegisteredCourse() {
+            updatePageTitle('Registered Course', 'book-open', 'Semester Details');
+
+            return `
+                <div class="bg-white p-3 sm:p-6 rounded-xl shadow-lg">
+                    <h2 class="text-lg sm:text-2xl font-semibold text-primary-dark mb-3 sm:mb-6">Registered Course</h2>
+                    
+                    <div class="flex flex-col sm:flex-row sm:items-end gap-3 sm:gap-4 mb-4 sm:mb-8">
+                        
+                        <div class="flex-grow">
+                            <label for="search-semester" class="block text-xs font-medium text-gray-700 mb-1">Search Semester</label>
+                            <div class="relative">
+                                <select id="search-semester" 
+                                        onchange="window.selectedSemester = this.value;"
+                                        class="custom-select block w-full pl-3 pr-8 sm:pr-10 py-1.5 sm:py-2 text-xs sm:text-sm border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-primary-light focus:border-primary-light">
+                                    ${MOCK_SEMESTER_OPTIONS.map(option => 
+                                        `<option value="${option}" ${option === window.selectedSemester ? 'selected' : ''}>${option}</option>`
+                                    ).join('')}
+                                </select>
+                            </div>
+                        </div>
+
+                        <button onclick="handleCourseSearch()" 
+                                class="bg-primary-dark text-white px-4 sm:px-6 py-1.5 sm:py-2.5 rounded-md shadow-lg hover:bg-indigo-700 transition duration-150 font-medium text-xs sm:text-sm whitespace-nowrap">
+                            Search
+                        </button>
+                    </div>
+
+                    <div id="course-list-container">
+                        ${renderCourseTable(window.selectedSemester)}
+                    </div>
+
+                </div>
+            `;
+        }
+
+        window.renderMainContent = function(view) {
+            const container = document.getElementById('content-container');
+            if (!container) return;
+            
+            let contentHTML = '';
+
+            switch(view) {
+                case 'Dashboard':
+                    contentHTML = renderDashboardContent();
+                    break;
+                case 'Student Profile':
+                    contentHTML = renderStudentProfile();
+                    break;
+                case 'Registration/Exam Clearance':
+                    contentHTML = renderRegistrationClearance();
+                    break;
+                case 'Registered Course':
+                    contentHTML = renderRegisteredCourse();
+                    break;
+                case 'Routine':
+                    contentHTML = renderRoutineContent();
+                    break;
+                case 'Teaching Evaluation':
+                    contentHTML = renderTeachingEvaluation();
+                    break;
+                case 'Scholarship':
+                    contentHTML = renderScholarship();
+                    break;
+                case 'Convocation Apply':
+                    contentHTML = renderConvocationApply();
+                    break;
+                case 'Certificate & Transcript':
+                    contentHTML = renderCertificateTranscript();
+                    break;
+                case 'Laptop/Tablet':
+                    contentHTML = renderLaptopTablet();
+                    break;
+                default:
+                    updatePageTitle(view, 'info', 'Coming Soon');
+                    contentHTML = `
+                        <div class="bg-white p-6 sm:p-12 rounded-xl shadow-lg text-center h-[40vh] sm:h-[50vh] flex items-center justify-center">
+                            <p class="text-base sm:text-xl text-gray-500">
+                                <span class="font-bold text-primary-light">${view}</span> view is under construction.
+                            </p>
+                        </div>
+                    `;
+            }
+
+            container.innerHTML = contentHTML;
+            lucide.createIcons();
+        }
+
+        function initializeDashboard() {
+            window.currentView = 'Dashboard';
+            window.selectedSemester = 'Spring 2025, 251';
+
+            renderSidebar();
+            renderHeader();
+            renderMainContent(window.currentView);
+            lucide.createIcons();
+            
+            // Close sidebar by default on mobile when dashboard loads
+            if (window.innerWidth < 1024) {
+                document.body.classList.remove('sidebar-open');
+            }
+        }
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            lucide.createIcons();
+            
+            // Add orientation change listener for better responsiveness
+            window.addEventListener('resize', function() {
+                if (window.innerWidth >= 1024) {
+                    document.body.classList.remove('sidebar-open');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
